@@ -21,6 +21,10 @@
 <!-- 1. Pegar guion -->
 <main id="inicio" class="pantalla">
   <h1>Teleprompter</h1>
+  <aside id="instalar" hidden>
+    <strong>Ábrelo desde el ícono para usar toda la pantalla</strong>
+    <p>Aquí las barras del navegador le quitan espacio a la cámara. En Safari toca Compartir, luego Agregar a inicio. Si aparece la opción de abrirlo como app web, déjala activada. Después entra desde el ícono y pega ahí tu guion.</p>
+  </aside>
   <label for="pegar">Pega tu guion</label>
   <textarea id="pegar" rows="9" placeholder="Pega aquí el guion completo. Se divide solo en escenas cortas. Si quieres decidir tú los cortes, deja una línea en blanco entre cada escena."></textarea>
   <button id="crear" class="negro">Crear escenas</button>
@@ -62,12 +66,12 @@
   <video id="vista" autoplay muted playsinline></video>
   <div class="zona arriba">
     <div class="panel">
+      <p id="texto"></p>
       <div class="nav">
         <button id="ant" aria-label="Escena anterior"><svg><use href="#i-izq"/></svg></button>
         <strong id="numero"></strong>
         <button id="sig" aria-label="Escena siguiente"><svg><use href="#i-der"/></svg></button>
       </div>
-      <p id="texto"></p>
     </div>
   </div>
   <div class="franja"></div>

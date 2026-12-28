@@ -231,6 +231,14 @@ let candado = null;
 const despierta = async () => { try { candado = await navigator.wakeLock?.request('screen'); } catch {} };
 const dormir = () => { candado?.release().catch(() => {}); candado = null; };
 
+/* ---------- Pantalla completa ---------- */
+const comoApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const esCelular = matchMedia('(pointer: coarse)').matches;
+// Android quita las barras al abrir la cámara. El iPhone no lo permite en Safari: ahí hace falta entrar desde el ícono.
+const llenar = () => { if (esCelular && !comoApp) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}); };
+const vaciar = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+$('instalar').hidden = comoApp || !/iPhone/.test(navigator.userAgent);
+
 /* ---------- Cámara ---------- */
 let flujo = null, lado = pref.get('lado', 'user'), fps = +pref.get('fps', 60), res = pref.get('res', '1k');
 let grabadora = null, reloj = null, turno = 0;
@@ -293,6 +301,7 @@ function fallo(err) {
 function abrirCamara() {
   limpiarFinal();
   document.querySelectorAll('.escena video').forEach(v => v.pause());
+  llenar();
   mostrar('camara');
   pintarCamara();
   despierta();
@@ -311,7 +320,7 @@ function pintarCamara() {
   $('sig').disabled = actual === guion.escenas.length - 1;
   $('ver').disabled = !e.toma;
 }
-function salirCamara() { apagar(); dormir(); verGuion(actual); }
+function salirCamara() { apagar(); dormir(); vaciar(); verGuion(actual); }
 
 $('abrir').onclick = () => {
   const falta = guion.escenas.findIndex(e => !e.toma);
@@ -327,8 +336,8 @@ $('girar').onclick = () => { lado = lado === 'user' ? 'environment' : 'user'; pr
 $('fps').onclick = () => { fps = fps === 60 ? 30 : 60; pref.set('fps', fps); encender('fps'); };
 $('res').onclick = () => { res = res === '1k' ? '4k' : '1k'; pref.set('res', res); encender('res'); };
 const ponerGuia = si => $('camara').classList.toggle('sinGuia', !si);
-ponerGuia(pref.get('guia', '1') === '1');
-$('ojo').onclick = () => { const si = $('camara').classList.contains('sinGuia'); pref.set('guia', si ? '1' : '0'); ponerGuia(si); };
+ponerGuia(pref.get('verGuia', '0') === '1');
+$('ojo').onclick = () => { const si = $('camara').classList.contains('sinGuia'); pref.set('verGuia', si ? '1' : '0'); ponerGuia(si); };
 
 let urlRepro;
 $('ver').onclick = async () => {

@@ -54,17 +54,18 @@ progress{width:100%;height:6px;accent-color:#111}
 .pie{position:fixed;left:0;right:0;bottom:0;background:var(--fondo);border-top:1px solid var(--linea);padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:10px;justify-content:center}
 .pie button{flex:1;max-width:300px;padding:0 10px}
 
-#camara{position:fixed;inset:0;margin:auto;max-width:calc(100dvh * 9 / 16);background:#000;color:#fff;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+#camara{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
 #vista{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #vista.espejo{transform:scaleX(-1)}
 .zona{position:relative;background:rgba(0,0,0,.38)}
-.arriba{padding:calc(env(safe-area-inset-top) + 8px) 12px 10px;border-bottom:1.5px solid rgba(255,255,255,.75)}
-.panel{background:rgba(25,22,24,.62);border-radius:18px;padding:4px 14px 14px;min-height:23dvh}
-.nav{display:flex;align-items:center;justify-content:space-between;margin:0 -10px}
-.nav button{width:52px;height:48px;display:grid;place-items:center}
+.arriba{padding:calc(env(safe-area-inset-top) + 4px) 12px 8px;border-bottom:1.5px solid rgba(255,255,255,.75)}
+.panel{background:rgba(25,22,24,.62);border-radius:18px;padding:8px 10px 0;width:fit-content;max-width:100%;margin:auto}
+.nav{display:flex;align-items:center;justify-content:space-between;min-width:220px}
+.nav button{width:52px;height:44px;display:grid;place-items:center}
 .nav button:disabled{opacity:.25}
-.nav strong{font-size:17px}
-#texto{margin:0;font-size:22px;line-height:1.25;font-weight:600;max-height:32dvh;overflow:auto;white-space:pre-line;overflow-wrap:break-word}
+.nav strong{font-size:14px;opacity:.85}
+/* Columna angosta y centrada bajo el lente: los ojos casi no se mueven al leer. */
+#texto{margin:auto;width:min(72vw,300px);text-align:center;text-wrap:balance;font-size:22px;line-height:1.25;font-weight:600;max-height:32dvh;overflow:auto;white-space:pre-line;overflow-wrap:break-word}
 [data-tam=m] #texto{font-size:26px}
 [data-tam=l] #texto{font-size:32px}
 .franja{flex:1;min-height:0}
@@ -79,10 +80,16 @@ progress{width:100%;height:6px;accent-color:#111}
 .grabando .herramientas{visibility:hidden}
 .grabando .nav button{opacity:.25;pointer-events:none}
 .sinGuia .zona{background:none;border-color:transparent}
-.sinGuia .ayuda{visibility:hidden}
+.sinGuia .abajo{border-top:0;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+.sinGuia .ayuda{display:none}
 #error,#repro{position:absolute;inset:0;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 20px);text-align:center;font-size:17px}
 #repro video{flex:1;min-height:0;max-width:100%}
 #aviso{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(17,17,17,.9);color:#fff;padding:12px 18px;border-radius:22px;font-weight:600;font-size:15px;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #aviso.on{opacity:1;pointer-events:auto}
 #aviso button{text-decoration:underline;margin-left:10px;min-height:44px;font-weight:700}
+html:has(#camara:not([hidden])),html:has(#camara:not([hidden])) body{background:#000;overflow:hidden}
+#instalar{background:#111;color:#fff;border-radius:18px;padding:16px}
+#instalar p{margin:6px 0 0;font-size:15px;opacity:.85}
+/* Solo en computadora se limita el ancho; en el celular la cámara llena la pantalla. */
+@media(min-width:700px){#camara{margin:auto;max-width:calc(100dvh * 9 / 16)}#texto{width:300px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
