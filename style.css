@@ -64,10 +64,16 @@ progress{width:100%;height:6px;accent-color:#111}
 .nav button{width:52px;height:44px;display:grid;place-items:center}
 .nav button:disabled{opacity:.25}
 .nav strong{font-size:14px;opacity:.85}
-/* Columna angosta y centrada bajo el lente: los ojos casi no se mueven al leer. */
-#texto{margin:auto;width:min(72vw,300px);text-align:center;text-wrap:balance;font-size:22px;line-height:1.25;font-weight:600;max-height:32dvh;overflow:auto;white-space:pre-line;overflow-wrap:break-word}
-[data-tam=m] #texto{font-size:26px}
-[data-tam=l] #texto{font-size:32px}
+/* Ventana de tres renglones, igual para todas las escenas: angosta y bajo el lente para que los ojos casi no se muevan. */
+#ventana{--letra:20px;width:min(72vw,300px);height:calc(var(--letra) * 1.35 * 3);margin:auto;overflow:hidden;touch-action:none;cursor:pointer;-webkit-mask:linear-gradient(#000 62%,rgba(0,0,0,.25));mask:linear-gradient(#000 62%,rgba(0,0,0,.25))}
+#texto{position:relative;margin:0;text-align:center;font-size:var(--letra);line-height:1.35;font-weight:600;white-space:pre-line;overflow-wrap:break-word;will-change:transform}
+[data-tam=s] #ventana{--letra:17px}
+[data-tam=l] #ventana{--letra:25px}
+.pausado #ventana{opacity:.55}
+.ritmo{display:flex;align-items:center;background:rgba(0,0,0,.45);border-radius:22px;font-size:14px}
+.ritmo button{width:48px;height:44px;display:grid;place-items:center}
+.ritmo span{min-width:124px;text-align:center}
+.ritmo b{font-size:16px;font-variant-numeric:tabular-nums}
 .franja{flex:1;min-height:0}
 .abajo{border-top:1.5px solid rgba(255,255,255,.75);padding:8px 12px calc(env(safe-area-inset-bottom) + 16px);display:grid;justify-items:center;gap:10px}
 .ayuda{margin:0;font-size:15px;font-weight:600;text-shadow:0 1px 3px #000}
@@ -91,5 +97,5 @@ html:has(#camara:not([hidden])),html:has(#camara:not([hidden])) body{background:
 #instalar{background:#111;color:#fff;border-radius:18px;padding:16px}
 #instalar p{margin:6px 0 0;font-size:15px;opacity:.85}
 /* Solo en computadora se limita el ancho; en el celular la cámara llena la pantalla. */
-@media(min-width:700px){#camara{margin:auto;max-width:calc(100dvh * 9 / 16)}#texto{width:300px}}
+@media(min-width:700px){#camara{margin:auto;max-width:calc(100dvh * 9 / 16)}#ventana{width:300px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

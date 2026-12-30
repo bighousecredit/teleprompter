@@ -69,7 +69,7 @@ export async function unir(clips, avance, signal) {
     abiertos.push({ ...c, pista, w: await pista.getDisplayWidth(), h: await pista.getDisplayHeight() });
   }
   const w = alto(abiertos[0].w), h = alto(abiertos[0].h);
-  const bitrate = Math.min(w, h) >= 2000 ? 45e6 : 16e6;
+  const bitrate = Math.min(w, h) >= 2000 ? 40e6 : 12e6;
   const codec = (await M.canEncodeVideo('avc', { width: w, height: h, bitrate })) ? 'avc' : 'hevc';
   if (!(await M.canEncodeAudio('aac'))) (await import('./lib/aac-encoder.js')).registerAacEncoder();
 

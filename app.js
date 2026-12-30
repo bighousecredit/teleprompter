@@ -1,5 +1,6 @@
 import { dividir } from './dividir.js';
 import { analizar, unir } from './video.js';
+import { crearRodillo } from './rodar.js';
 
 const $ = id => document.getElementById(id);
 const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -74,8 +75,9 @@ async function verInicio() {
 
 $('pegar').value = pref.get('borrador', '');
 $('pegar').oninput = e => pref.set('borrador', e.target.value);
-$('crear').onclick = async () => {
-  const textos = dividir($('pegar').value);
+$('crear').onclick = () => crear(dividir($('pegar').value));
+$('corrido').onclick = () => crear([$('pegar').value.replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()].filter(Boolean));
+async function crear(textos) {
   if (!textos.length) return aviso('Pega primero tu guion.');
   const palabras = textos[0].split(/\s+/);
   guion = {
@@ -89,7 +91,7 @@ $('crear').onclick = async () => {
   $('pegar').value = '';
   pref.set('borrador', '');
   verGuion();
-};
+}
 
 /* ---------- Escenas ---------- */
 let urls = [];
@@ -223,8 +225,8 @@ function ponerTamano(t) {
   $('camara').dataset.tam = t;
   document.querySelectorAll('.tamano button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tam === t));
 }
-document.querySelectorAll('.tamano button').forEach(b => b.onclick = () => { pref.set('tam', b.dataset.tam); ponerTamano(b.dataset.tam); });
-ponerTamano(pref.get('tam', 's'));
+document.querySelectorAll('.tamano button').forEach(b => b.onclick = () => { pref.set('letra', b.dataset.tam); ponerTamano(b.dataset.tam); });
+ponerTamano(pref.get('letra', 'm'));
 
 /* ---------- Pantalla siempre encendida ---------- */
 let candado = null;
@@ -241,6 +243,28 @@ $('instalar').hidden = comoApp || !/iPhone/.test(navigator.userAgent);
 
 /* ---------- Cámara ---------- */
 let flujo = null, lado = pref.get('lado', 'user'), fps = +pref.get('fps', 60), res = pref.get('res', '1k');
+
+const rodillo = crearRodillo($('ventana'), $('texto'), estado => {
+  const pausa = estado === 'pausa' && !!grabadora;
+  $('camara').classList.toggle('pausado', pausa);
+  $('numero').textContent = pausa ? 'En pausa, toca para seguir' : etiqueta();
+  // Al terminar un ensayo vuelve solo al principio.
+  if (estado === 'fin' && !grabadora) setTimeout(() => { if (!grabadora && !rodillo.corriendo) rodillo.inicio(); }, 900);
+});
+const etiqueta = () => `Escena ${actual + 1}${guion?.escenas[actual]?.toma ? ' ✓' : ''}`;
+let ritmo = +pref.get('ritmo', 140);
+function ponerRitmo(n) {
+  ritmo = Math.min(240, Math.max(70, n));
+  pref.set('ritmo', ritmo);
+  $('ritmo').textContent = ritmo;
+  rodillo.velocidad(ritmo);
+}
+ponerRitmo(ritmo);
+$('lento').onclick = () => ponerRitmo(ritmo - 10);
+$('rapido').onclick = () => ponerRitmo(ritmo + 10);
+$('ventana').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); rodillo.corriendo ? rodillo.parar() : rodillo.arrancar(); } };
+addEventListener('resize', () => { if (!$('camara').hidden) rodillo.medir(); });
+
 let grabadora = null, reloj = null, turno = 0;
 const LADOS = { '1k': [1920, 1080], '4k': [3840, 2160] };
 
@@ -303,24 +327,21 @@ function abrirCamara() {
   document.querySelectorAll('.escena video').forEach(v => v.pause());
   llenar();
   mostrar('camara');
+  $('texto').dataset.de = '';
   pintarCamara();
   despierta();
   encender('abrir');
 }
 function pintarCamara() {
   const e = guion.escenas[actual];
-  $('numero').textContent = `Escena ${actual + 1}${e.toma ? ' ✓' : ''}`;
-  $('texto').textContent = e.texto;
-  // Grabando no se puede deslizar: la letra se achica hasta que la escena se vea completa.
-  const t = $('texto');
-  t.style.fontSize = '';
-  for (let n = parseFloat(getComputedStyle(t).fontSize); n > 17 && t.scrollHeight > t.clientHeight + 1; n--) t.style.fontSize = n - 1 + 'px';
-  t.scrollTop = 0;
+  $('numero').textContent = etiqueta();
+  if ($('texto').dataset.de !== e.id + e.texto) { rodillo.poner(e.texto); $('texto').dataset.de = e.id + e.texto; }
+  $('camara').classList.remove('pausado');
   $('ant').disabled = actual === 0;
   $('sig').disabled = actual === guion.escenas.length - 1;
   $('ver').disabled = !e.toma;
 }
-function salirCamara() { apagar(); dormir(); vaciar(); verGuion(actual); }
+function salirCamara() { rodillo.inicio(); apagar(); dormir(); vaciar(); verGuion(actual); }
 
 $('abrir').onclick = () => {
   const falta = guion.escenas.findIndex(e => !e.toma);
@@ -372,7 +393,7 @@ $('rec').onclick = () => {
   try {
     r = new MediaRecorder(flujo, {
       ...(tipo && { mimeType: tipo }),
-      videoBitsPerSecond: (cuatroK ? 40e6 : 14e6) * (s.frameRate > 45 ? 1.4 : 1),
+      videoBitsPerSecond: (cuatroK ? 35e6 : 10e6) * (s.frameRate > 45 ? 1.3 : 1),
       audioBitsPerSecond: 192000,
     });
     r.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
@@ -382,6 +403,8 @@ $('rec').onclick = () => {
   r.inicio = Date.now();
   grabadora = r;
   $('camara').classList.add('grabando');
+  rodillo.inicio();
+  rodillo.arrancar(0.5); // medio segundo para tomar aire
   $('rec').setAttribute('aria-label', 'Parar');
   const cuenta = $('rec').firstChild;
   cuenta.textContent = 0;
@@ -391,7 +414,8 @@ $('rec').onclick = () => {
 async function terminar(escena, blob, dur) {
   clearInterval(reloj);
   grabadora = null;
-  $('camara').classList.remove('grabando');
+  rodillo.inicio();
+  $('camara').classList.remove('grabando', 'pausado');
   $('rec').setAttribute('aria-label', 'Grabar');
   $('rec').firstChild.textContent = '';
   if (!blob.size) return aviso('La toma salió vacía. Graba otra vez.');
